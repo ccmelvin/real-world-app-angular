@@ -1,49 +1,147 @@
-![RealWorld Example Applications](media/realworld-dual-mode.png)
+# RealWorld: A Full-Stack Example Application with Modern Web Technologies
 
-<p align="center" style="margin-top: 30px;">
-<img src="media/stacks_hr.gif"  />
-</p>
+RealWorld is a comprehensive full-stack example application that demonstrates how to build a Medium.com clone using various modern web technologies. The project showcases best practices in building real-world applications with a focus on maintainability, scalability, and developer experience.
 
+The application provides a complete blogging platform with features including user authentication, article creation and management, commenting system, user profiles, and social interactions like following users and favoriting articles. Built using a modern tech stack including Next.js, Prisma ORM, and Astro for documentation, it demonstrates practical implementations of RESTful API design, database modeling, and frontend-backend integration.
 
-While most "todo" demos provide an excellent cursory glance at a framework's capabilities, they typically don't convey the knowledge & perspective required to actually build _real_ applications with it.
+## Repository Structure
+```
+.
+├── api/                      # API specification and testing resources
+│   ├── openapi.yml          # OpenAPI/Swagger specification
+│   └── run-api-tests.sh     # API test automation script
+├── apps/
+│   ├── api/                 # Backend API implementation
+│   │   ├── prisma/         # Database schema and migrations
+│   │   ├── server/         # API routes and business logic
+│   │   └── utils/          # Shared utilities and helpers
+│   └── documentation/      # Documentation site built with Astro
+│       ├── src/           # Documentation source files
+│       └── content/       # Markdown content for docs
+├── media/                  # Asset files for mobile and web
+└── package.json           # Root package configuration
+```
 
-**RealWorld** solves this by allowing you to choose any frontend (React, Angular, & more) and any backend (Node, Django, & more).
+## Usage Instructions
+### Prerequisites
+- Node.js >= 18
+- pnpm 8.9.0 or higher
+- SQLite (for development database)
+- Git
 
-_Read the [full blog post announcing RealWorld on Medium.](https://medium.com/@ericsimons/introducing-realworld-6016654d36b5)_
+### Installation
+1. Clone the repository:
+```bash
+git clone https://github.com/gothinkster/realworld.git
+cd realworld
+```
 
-Join us on [GitHub Discussions!](https://github.com/gothinkster/realworld/discussions) 🎉
+2. Install dependencies:
+```bash
+pnpm install
+```
 
-# Implementations
+3. Set up the database:
+```bash
+cd apps/api
+pnpm prisma migrate dev
+pnpm prisma db seed
+```
 
-Over 100 implementations have been created using various languages, libraries, and frameworks.
+4. Create a `.env` file in the `apps/api` directory:
+```
+DATABASE_URL="file:./dev.db"
+JWT_SECRET="your-secret-key"
+```
 
-Explore them on [**CodebaseShow**](https://codebase.show/projects/realworld).
+### Quick Start
+1. Start the development server:
+```bash
+pnpm dev
+```
 
-# Create a new implementation
+2. Access the application:
+- API: http://localhost:3000/api
+- Documentation: http://localhost:4321
 
-[**Create a new implementation >>>**](https://realworld-docs.netlify.app/implementation-creation/introduction)
+### More Detailed Examples
+#### Creating an Article
+```typescript
+// POST /api/articles
+const response = await fetch('/api/articles', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer YOUR_JWT_TOKEN'
+  },
+  body: JSON.stringify({
+    article: {
+      title: "How to implement RealWorld",
+      description: "Implementing RealWorld examples",
+      body: "Article content goes here...",
+      tagList: ["realworld", "tutorial"]
+    }
+  })
+});
+```
 
-Or you can [view upcoming implementations (WIPs)](https://github.com/gothinkster/realworld/discussions/categories/wip-implementations).
+### Troubleshooting
+#### Common Issues
+1. Database Connection Errors
+```
+Error: P1001: Can't reach database server
+```
+- Verify DATABASE_URL in .env
+- Check if SQLite file exists
+- Ensure proper file permissions
 
-# Learn more
+2. Authentication Errors
+```
+Error: 401 Unauthorized
+```
+- Verify JWT_SECRET in .env
+- Check token expiration
+- Ensure proper Authorization header format
 
-- ["Introducing RealWorld 🙌"](https://medium.com/@ericsimons/introducing-realworld-6016654d36b5) by Eric Simons
-- Every tutorial is built against the same [API spec](api/) to ensure modularity of every frontend & backend
-- Every frontend utilizes the same handcrafted [Bootstrap 4 theme](https://github.com/gothinkster/conduit-bootstrap-template) for identical UI/UX
-- There is a hosted version of the backend API available for public usage, no API keys are required
-- Interested in creating a new RealWorld stack? View our [starter guide & spec](https://realworld-docs.netlify.app/implementation-creation/introduction)
+#### Debug Mode
+Enable debug logging:
+```bash
+DEBUG=* pnpm dev
+```
 
-# Active Maintainers
+Log files location: `apps/api/.nitro/logs/`
 
-#### [Gérôme Grignon](https://github.com/geromegrignon) - Maintainer
+## Data Flow
+The application follows a RESTful architecture where the frontend communicates with the backend API, which in turn interacts with a SQLite database through Prisma ORM.
 
-<img align="left" width="40" height="40" src="https://avatars.githubusercontent.com/u/32737308?v=4">
+```ascii
+Client Request → API Routes → Business Logic → Prisma ORM → SQLite
+     ↑                                            ↓
+     └────────────── JSON Response ──────────────┘
+```
 
-Gérôme is a Frontend Software Engineer at Lucca. He's an open-source enthusiast.<br /><br />
+Key interactions:
+1. Client sends authenticated requests to API endpoints
+2. API routes validate requests and handle authentication
+3. Business logic processes the request using utility functions
+4. Prisma ORM handles database operations
+5. Response is transformed using mappers
+6. JSON response is sent back to client
 
-#### [Manuel Vila](https://github.com/mvila) - Maintainer
+## Infrastructure
 
-<img align="left" width="40" height="40" src="https://avatars.githubusercontent.com/u/381671?v=40">
+![Infrastructure diagram](./docs/infra.svg)
+### GitHub Actions
+- CodeQL Analysis: Weekly security scanning for JavaScript code
+- Dependabot: Automated dependency updates for npm packages and GitHub Actions
+- Spammy Guardian: Issue monitoring and spam protection
 
-Manuel is an independent Software Engineer, creator of the [Layr framework](https://layrjs.com) and the [CodebaseShow website](https://codebase.show/).<br /><br />
+### Development Tools
+- Turbo: Monorepo build system with caching and task orchestration
+- pnpm: Package management with workspace support
+- Prisma: Database ORM with migration support
+- Nitro: Server engine for API implementation
 
+### Testing
+- Postman Collection: Automated API testing suite
+- Newman: CLI test runner for Postman collections
